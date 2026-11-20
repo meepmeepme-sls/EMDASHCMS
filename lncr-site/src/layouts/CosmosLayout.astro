@@ -291,6 +291,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
         if (!navModal) return;
         navModal.style.display = show ? 'block' : 'none';
         navModal.setAttribute('aria-hidden', show ? 'false' : 'true');
+        openNav?.setAttribute('aria-expanded', show ? 'true' : 'false');
         document.body.classList.toggle('overlay-open', show);
       }
 
@@ -312,6 +313,13 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
       closeSearch?.addEventListener('click', () => toggleSearch(false));
       searchModal?.addEventListener('click', (e) => {
         if (e.target === searchModal) toggleSearch(false);
+      });
+
+      // Escape closes whichever overlay is open.
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (searchModal?.getAttribute('aria-hidden') === 'false') toggleSearch(false);
+        if (navModal?.getAttribute('aria-hidden') === 'false') toggleNav(false);
       });
 
       function refreshCartBadge() {

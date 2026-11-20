@@ -38,8 +38,8 @@ const gData = guide.data;
           {allGuides.map((g) => (
             <li>
               <a
-                href={`/wiki/${g.slug}`}
-                style={`text-decoration:none; display:block; line-height:1.4; font-weight: ${g.slug === slug ? "700" : "500"}; color: ${g.slug === slug ? "var(--header-text-color)" : "var(--text-color)"};`}
+                href={`/wiki/${g.id}`}
+                style={`text-decoration:none; display:block; line-height:1.4; font-weight: ${g.id === slug ? "700" : "500"}; color: ${g.id === slug ? "var(--header-text-color)" : "var(--text-color)"};`}
               >
                 {g.data.title}
               </a>

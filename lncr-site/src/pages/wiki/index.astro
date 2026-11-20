@@ -29,7 +29,7 @@ const { entries: guides } = await getEmDashCollection("wiki", {
         <ul style="display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; margin-bottom: 28px; list-style: none; padding: 0;">
           {guides.map((g) => (
             <li>
-              <a href={`/wiki/${g.slug}`} style="color: var(--header-text-color); text-decoration: none; font-weight: 600; line-height: 1.4; display: block;">
+              <a href={`/wiki/${g.id}`} style="color: var(--header-text-color); text-decoration: none; font-weight: 600; line-height: 1.4; display: block;">
                 {g.data.title}
               </a>
             </li>
@@ -63,7 +63,7 @@ const { entries: guides } = await getEmDashCollection("wiki", {
                   {g.data.category}
                 </span>
                 <h2 style="font-family: var(--primary-font); font-size: 1.35rem; font-weight: 700; color: var(--header-text-color); margin: 0;">
-                  <a href={`/wiki/${g.slug}`} style="text-decoration: none; color: inherit;">
+                  <a href={`/wiki/${g.id}`} style="text-decoration: none; color: inherit;">
                     {g.data.title}
                   </a>
                 </h2>
@@ -81,7 +81,7 @@ const { entries: guides } = await getEmDashCollection("wiki", {
 
             <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 6px;">
               <a
-                href={`/wiki/${g.slug}`}
+                href={`/wiki/${g.id}`}
                 class="button"
                 style="display: inline-block;"
               >

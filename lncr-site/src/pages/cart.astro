@@ -2,7 +2,7 @@
 import CosmosLayout from '../layouts/CosmosLayout.astro';
 ---
 
-<CosmosLayout title="Shopping Cart | Late Night Combat Robotics" pageType="cart" description="Your shopping cart for Late Night Combat Robotics kits, parts, and CAD files.">
+<CosmosLayout title="Shopping Cart" pageType="cart" description="Your shopping cart for Late Night Combat Robotics kits, parts, and CAD files.">
   <div class="content-wrapper content-wrapper--cart" data-bc-hook="content">
     
     <!-- Empty Cart View -->
@@ -100,7 +100,14 @@ import CosmosLayout from '../layouts/CosmosLayout.astro';
   </div>
 
   <script>
-    import { getCart, updateCartQuantity, removeFromCart, type CartItem } from '../utils/cart';
+    import { getCart, updateCartQuantity, removeFromCart } from '../utils/cart';
+
+    // Cart contents come from localStorage, so treat every field as untrusted text.
+    const esc = (value: unknown) =>
+      String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+    const safeSlug = (slug: unknown) => (typeof slug === 'string' && /^[a-z0-9-]+$/.test(slug) ? slug : '');
+    const safeImage = (src: unknown) =>
+      typeof src === 'string' && (src.startsWith('/') || src.startsWith('https://')) && !src.startsWith('//') ? src : '/images/lncr-logo.png';
 
     const emptyView = document.getElementById('cart-empty-view')!;
     const activeView = document.getElementById('cart-active-view')!;
@@ -155,17 +162,17 @@ import CosmosLayout from '../layouts/CosmosLayout.astro';
       itemsList.innerHTML = items
         .map(
           (item) => `
-        <div class="cart-item" data-product-id="${item.productId}" data-option="${item.option || ''}">
+        <div class="cart-item" data-product-id="${esc(item.productId)}" data-option="${esc(item.option)}">
           <div class="cart-item-image-holder">
-            <a href="/products/${item.slug}" class="cart-item-image-link">
-              <img src="${item.image}" alt="${item.title}" />
+            <a href="/products/${safeSlug(item.slug)}" class="cart-item-image-link">
+              <img src="${esc(safeImage(item.image))}" alt="${esc(item.title)}" />
             </a>
           </div>
           <div class="cart-item-detail">
-            <a href="/products/${item.slug}" class="product-name" style="color:var(--header-text-color); text-decoration:none;">
-              ${item.title}
+            <a href="/products/${safeSlug(item.slug)}" class="product-name" style="color:var(--header-text-color); text-decoration:none;">
+              ${esc(item.title)}
             </a>
-            ${item.option ? `<div class="option-name" style="color:var(--text-color); margin-top:4px;">${item.option}</div>` : ''}
+            ${item.option ? `<div class="option-name" style="color:var(--text-color); margin-top:4px;">${esc(item.option)}</div>` : ''}
             ${
               item.isDigitalDownload
                 ? `<div style="margin-top:6px;"><span style="font-size:0.75rem; font-weight:600; background:rgba(5,150,105,0.15); color:#059669; padding:3px 8px; border-radius:4px;">Instant Digital CAD</span></div>`
@@ -174,20 +181,20 @@ import CosmosLayout from '../layouts/CosmosLayout.astro';
           </div>
           <div class="cart-qty">
             <div class="qty-holder">
-              <button class="qty-button btn-qty-minus" aria-label="Decrease quantity" data-product-id="${item.productId}" data-option="${item.option || ''}" data-qty="${item.quantity}">
+              <button class="qty-button btn-qty-minus" aria-label="Decrease quantity" data-product-id="${esc(item.productId)}" data-option="${esc(item.option)}" data-qty="${Number(item.quantity) || 1}">
                 <svg viewBox="0 0 14 16"><path d="M2 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               </button>
-              <input type="number" class="qty-input" value="${item.quantity}" min="1" max="99" readonly />
-              <button class="qty-button btn-qty-plus" aria-label="Increase quantity" data-product-id="${item.productId}" data-option="${item.option || ''}" data-qty="${item.quantity}">
+              <input type="number" class="qty-input" value="${Number(item.quantity) || 1}" min="1" max="20" readonly aria-label="Quantity" />
+              <button class="qty-button btn-qty-plus" aria-label="Increase quantity" data-product-id="${esc(item.productId)}" data-option="${esc(item.option)}" data-qty="${Number(item.quantity) || 1}" ${item.isDigitalDownload || item.quantity >= 20 ? 'disabled' : ''}>
                 <svg viewBox="0 0 14 16"><path d="M7 3v10M2 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               </button>
             </div>
-            <button class="cart-remove-item--link btn-remove" data-product-id="${item.productId}" data-option="${item.option || ''}" style="background:none; border:none; cursor:pointer; color:var(--text-color); text-decoration:underline;">
+            <button class="cart-remove-item--link btn-remove" data-product-id="${esc(item.productId)}" data-option="${esc(item.option)}" style="background:none; border:none; cursor:pointer; color:var(--text-color); text-decoration:underline;">
               Remove
             </button>
           </div>
           <div class="cart-item-price">
-            $${(item.price * item.quantity).toFixed(2)}
+            $${((Number(item.price) || 0) * (Number(item.quantity) || 1)).toFixed(2)}
           </div>
         </div>
       `
@@ -255,10 +262,14 @@ import CosmosLayout from '../layouts/CosmosLayout.astro';
           const res = await fetch('/api/checkout', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ items, shippingRateId }),
+            // The server looks up prices itself; only send what identifies each line.
+            body: JSON.stringify({
+              items: items.map((i) => ({ slug: i.slug, option: i.option, quantity: i.quantity })),
+              shippingRateId,
+            }),
           });
 
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
 
           if (!res.ok || !data.url) {
             throw new Error(data.error || 'Checkout initialization failed. Please try again.');

@@ -2,6 +2,8 @@
 import { getEmDashEntry, decodeSlug } from "emdash";
 import { PortableText } from "emdash/ui";
 import CosmosLayout from "../../layouts/CosmosLayout.astro";
+import { parseImages, parseOptions, unitPriceFor } from "../../utils/product-options";
+import { isPurchasable } from "../../utils/shop";
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) {
@@ -16,23 +18,11 @@ if (!product) {
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 
 const pData = product.data;
-let images: string[] = [];
-try {
-  images = pData.images_json ? JSON.parse(pData.images_json) : [pData.featured_image || "/images/lncr-logo.png"];
-} catch {
-  images = [pData.featured_image || "/images/lncr-logo.png"];
-}
-
-let options: Array<{ name: string; values: string[] }> = [];
-try {
-  if (pData.options_json) {
-    options = typeof pData.options_json === "string" ? JSON.parse(pData.options_json) : pData.options_json;
-  }
-} catch {
-  options = [];
-}
-
-const isComingSoon = pData.badge === "coming_soon";
+const images = parseImages(pData.images_json, pData.featured_image);
+const options = parseOptions(pData.options_json);
+const basePrice = Number(pData.price) || 0;
+const initialPrice = unitPriceFor(basePrice, options, options.map((o) => o.values[0]?.label ?? ""));
+const isComingSoon = !isPurchasable(pData);
 ---
 
 <CosmosLayout title={pData.title} pageType="product" description={pData.excerpt || pData.title}>
@@ -72,25 +62,26 @@ const isComingSoon = pData.badge === "coming_soon";
         <div class="product-detail__header">
           <h1 class="page-title page-title--left product-detail__title">{pData.title}</h1>
           <div class="product-detail__pricing">
-            <span><span class="currency_sign">$</span>{Number(pData.price).toFixed(2)}</span>
+            <span><span class="currency_sign">$</span><span id="product-price">{initialPrice.toFixed(2)}</span></span>
           </div>
         </div>
 
         <form
           id="add-to-cart-form"
           class="product-form show-sold-out"
-          data-product-id={product.id || slug}
+          data-product-id={slug}
           data-slug={slug}
           data-title={pData.title}
-          data-price={pData.price}
-          data-image={images[0] || "/images/lncr-logo.png"}
+          data-price={basePrice}
+          data-options={JSON.stringify(options)}
+          data-image={images[0]}
           data-digital={pData.google_drive_url ? "true" : "false"}
         >
           {options.map((opt) => (
             <div class="select">
-              <select name="option" aria-label={opt.name} id="product-option-select">
+              <select name="option" aria-label={opt.name} class="product-option-select">
                 {opt.values.map((v) => (
-                  <option value={v}>{v}</option>
+                  <option value={v.label}>{v.label}</option>
                 ))}
               </select>
               <svg aria-hidden="true" fill="currentColor" width="14" height="8" viewBox="0 0 14 8">
@@ -149,6 +140,7 @@ const isComingSoon = pData.badge === "coming_soon";
 
   <script>
     import { addToCart } from '../../utils/cart';
+    import { OPTION_SEPARATOR, parseOptions, unitPriceFor } from '../../utils/product-options';
 
     const mainImg = document.getElementById('main-product-image') as HTMLImageElement;
     const thumbBtns = document.querySelectorAll('.thumb-btn');
@@ -163,17 +155,28 @@ const isComingSoon = pData.badge === "coming_soon";
 
     const form = document.getElementById('add-to-cart-form') as HTMLFormElement | null;
     if (form) {
+      const basePrice = parseFloat(form.dataset.price || '0');
+      const groups = parseOptions(form.dataset.options || '[]');
+      const selects = Array.from(form.querySelectorAll<HTMLSelectElement>('.product-option-select'));
+      const priceEl = document.getElementById('product-price');
+
+      // Display price only; the server re-prices everything at checkout.
+      const currentPrice = () => unitPriceFor(basePrice, groups, selects.map((s) => s.value));
+      selects.forEach((s) =>
+        s.addEventListener('change', () => {
+          if (priceEl) priceEl.textContent = currentPrice().toFixed(2);
+        })
+      );
+
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const productId = form.dataset.productId || '';
         const slug = form.dataset.slug || '';
         const title = form.dataset.title || '';
-        const price = parseFloat(form.dataset.price || '0');
+        const price = currentPrice();
         const image = form.dataset.image || '';
         const isDigitalDownload = form.dataset.digital === 'true';
-
-        const optionSelect = document.getElementById('product-option-select') as HTMLSelectElement | null;
-        const option = optionSelect ? optionSelect.value : undefined;
+        const option = selects.length ? selects.map((s) => s.value).join(OPTION_SEPARATOR) : undefined;
 
         const btn = document.getElementById('add-to-cart-button') as HTMLButtonElement | null;
         const notification = document.getElementById('added-notification');

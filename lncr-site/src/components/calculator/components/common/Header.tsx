@@ -82,7 +82,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="flex items-center gap-2 group text-decoration-none"
             >
               <img
-                src="/assets/aistudio/www.latenightcombat.com-510x510_617ea2b1.png"
+                src="/images/lncr-favicon.png"
                 alt="Late Night Combat Robotics Logo"
                 className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0 rounded-none group-hover:opacity-90 transition-opacity"
               />

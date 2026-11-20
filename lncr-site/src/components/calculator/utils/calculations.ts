@@ -277,9 +277,13 @@ export function computeSpinUp(
   const ke = ktNmPerAmp; // Back-EMF constant in V / (rad/s)
 
   // System resistance: (cells * R_cell) + R_motor + R_esc
+  // With a typed-in pack voltage, estimate the cell count from the selected chemistry
+  // (was hard-coded to LiPo's 3.7 V, which under-counted NiMH cells ~3x).
+  const chemConfig = BATTERY_CHEMISTRIES[chemistry] || BATTERY_CHEMISTRIES.lipo;
+  const perCellV = voltageState === 'nominal' ? chemConfig.nominalPerCell : chemConfig.maxPerCell;
   const effectiveCellCount =
     directVoltageOverride !== undefined && directVoltageOverride > 0
-      ? Math.max(1, Math.round(packVoltage / 3.7))
+      ? Math.max(1, Math.round(packVoltage / perCellV))
       : cells;
   const batteryRi = effectiveCellCount * params.batteryResistancePerCell;
   const systemResistanceOhms = batteryRi + params.motorResistance + params.escWiringResistance;

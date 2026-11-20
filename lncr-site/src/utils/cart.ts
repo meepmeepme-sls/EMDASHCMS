@@ -10,6 +10,13 @@ export interface CartItem {
 }
 
 const STORAGE_KEY = 'lncr_cart_v1';
+/** Keep in sync with MAX_LINE_QUANTITY in shop.ts (the server enforces it). */
+const MAX_QTY = 20;
+
+function clampQty(qty: number, isDigital?: boolean): number {
+  if (isDigital) return 1;
+  return Math.max(1, Math.min(MAX_QTY, Math.floor(qty) || 1));
+}
 
 export function getCart(): CartItem[] {
   if (typeof window === 'undefined') return [];
@@ -43,10 +50,12 @@ export function addToCart(item: Omit<CartItem, 'quantity'> & { quantity?: number
   let updated: CartItem[];
   if (existingIdx >= 0) {
     updated = current.map((ci, idx) =>
-      idx === existingIdx ? { ...ci, quantity: ci.quantity + qtyToAdd } : ci
+      idx === existingIdx
+        ? { ...ci, ...item, quantity: clampQty(ci.quantity + qtyToAdd, item.isDigitalDownload) }
+        : ci
     );
   } else {
-    updated = [...current, { ...item, quantity: qtyToAdd }];
+    updated = [...current, { ...item, quantity: clampQty(qtyToAdd, item.isDigitalDownload) }];
   }
 
   saveCart(updated);
@@ -63,7 +72,7 @@ export function updateCartQuantity(productId: string, option: string | undefined
   } else {
     updated = current.map((i) =>
       i.productId === productId && (i.option || '') === (option || '')
-        ? { ...i, quantity }
+        ? { ...i, quantity: clampQty(quantity, i.isDigitalDownload) }
         : i
     );
   }

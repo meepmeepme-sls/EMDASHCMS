@@ -31,7 +31,7 @@ const featuredProducts = products.filter((p) => p.data.featured);
               const badgeLabel = p.data.badge_label || (p.data.badge === "coming_soon" ? "Coming Soon" : "");
               return (
                 <div class="product-list-thumb product">
-                  <a class="product-list-link original-dimensions" href={`/products/${p.slug}`} title={p.data.title}>
+                  <a class="product-list-link original-dimensions" href={`/products/${p.id}`} title={p.data.title}>
                     <div class="product-list-image-container product-list-image-container-cover">
                       {badgeLabel && (
                         <div class="product-list-thumb-status status-primary">
@@ -121,7 +121,7 @@ const featuredProducts = products.filter((p) => p.data.featured);
             <h2 class="featured-title" style="font-size: 1.35rem; margin-bottom: 6px;">From the Workbench</h2>
           </div>
           <div style="max-width: 840px; margin: 0 auto; border: 1px solid var(--border-color, #3D4B59); background: #fff; padding: 32px;">
-            <a href={`/blog/${posts[0].slug}`} style="text-decoration: none; color: inherit;">
+            <a href={`/blog/${posts[0].id}`} style="text-decoration: none; color: inherit;">
               <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--header-text-color); margin-bottom: 12px; line-height: 1.3;">
                 {posts[0].data.title}
               </h3>

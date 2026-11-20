@@ -20,7 +20,9 @@ const { entry: page } = await getEmDashEntry("pages", "contact");
         )}
       </div>
 
-      <form class="contact-form" action="mailto:help@latenightcombat.com" method="post" enctype="text/plain">
+      <!-- A raw mailto: POST form is unreliable (many browsers/mail apps drop the body), so
+           the script below builds a proper mailto: link with subject and body instead. -->
+      <form class="contact-form" id="contact-form" action="mailto:help@latenightcombat.com">
         <div class="contact-form-block">
           <label class="contact-label" for="name">Name</label>
           <input type="text" id="name" name="name" required autocomplete="name" />
@@ -36,7 +38,28 @@ const { entry: page } = await getEmDashEntry("pages", "contact");
         <button type="submit" class="button button--primary" style="align-self: flex-start;">
           Send message
         </button>
+        <p id="contact-form-note" style="display: none; font-size: 0.85rem; margin-top: 8px;">
+          Your email app should open with the message filled in. If nothing happens, email
+          <a href="mailto:help@latenightcombat.com">help@latenightcombat.com</a> directly.
+        </p>
       </form>
+
+      <script>
+        const form = document.getElementById('contact-form') as HTMLFormElement | null;
+        form?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const data = new FormData(form);
+          const name = String(data.get('name') || '').trim();
+          const email = String(data.get('email') || '').trim();
+          const message = String(data.get('message') || '').trim();
+          const subject = `Website contact from ${name}`;
+          const body = `${message}\n\n— ${name} <${email}>`;
+          window.location.href =
+            `mailto:help@latenightcombat.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+          const note = document.getElementById('contact-form-note');
+          if (note) note.style.display = 'block';
+        });
+      </script>
 
       <div style="margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border-color);">
         <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--header-text-color); margin-bottom: 12px;">Direct Channels</h2>

@@ -34,7 +34,7 @@ const { entries: posts } = await getEmDashCollection("posts", {
           )}
           <div style="padding: 32px;">
             <h2 style="font-family: var(--primary-font); font-size: 1.35rem; font-weight: 700; color: var(--header-text-color); line-height: 1.3; margin-bottom: 12px;">
-              <a href={`/blog/${post.slug}`} style="text-decoration: none; color: inherit;">
+              <a href={`/blog/${post.id}`} style="text-decoration: none; color: inherit;">
                 {post.data.title}
               </a>
             </h2>
@@ -42,7 +42,7 @@ const { entries: posts } = await getEmDashCollection("posts", {
               {post.data.excerpt}
             </p>
             <a
-              href={`/blog/${post.slug}`}
+              href={`/blog/${post.id}`}
               class="button"
               style="display: inline-block;"
             >
