@@ -58,12 +58,12 @@ const totalResults = matchingProducts.length + matchingGuides.length + matchingP
         aria-label="Search"
         placeholder="Search products, kits, guides..."
         required
-        style="flex: 1; height: 48px; padding: 0 16px; border: 1px solid var(--border-color); font-size: 1rem; background: var(--background-color); color: var(--text-color); font-family: var(--primary-font);"
+        style="flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 1px solid var(--border-color); font-size: 1rem; background: var(--background-color); color: var(--text-color); font-family: var(--primary-font);"
       />
       <button
         type="submit"
         class="button button--primary"
-        style="height: 48px; padding: 0 24px;"
+        style="flex: none; width: auto; height: 48px; padding: 0 24px;"
       >
         Search
       </button>
@@ -81,19 +81,35 @@ const totalResults = matchingProducts.length + matchingGuides.length + matchingP
         <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--header-text-color); margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
           Products ({matchingProducts.length})
         </h2>
-        <div class="product-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px;">
-          {matchingProducts.map((p) => (
-            <div class="product-list-thumb product" style="border: 1px solid var(--border-color); background: #fff; padding: 16px;">
-              <a href={`/products/${p.id}`} style="text-decoration: none; color: inherit; display: block;">
-                <h3 class="product-list-thumb-name" style="margin-bottom: 8px;">
-                  {p.data.title}
-                </h3>
-                <div class="product-list-thumb-price">
-                  <span class="currency_sign">$</span>{Number(p.data.price).toFixed(2)}
-                </div>
-              </a>
-            </div>
-          ))}
+        <div class="product-list">
+          {matchingProducts.map((p) => {
+            const badgeLabel = p.data.badge_label || (p.data.badge === "coming_soon" ? "Coming Soon" : "");
+            return (
+              <div class="product-list-thumb product">
+                <a class="product-list-link product-list-link--under_image" href={`/products/${p.id}`} title={`View ${p.data.title}`}>
+                  <div class="product-list-image-container product-list-image-container-cover">
+                    {badgeLabel && (
+                      <div class="product-list-thumb-status status-primary">
+                        {badgeLabel}
+                      </div>
+                    )}
+                    <img
+                      alt=""
+                      class="product-list-image grid-cover"
+                      src={p.data.featured_image || "/images/lncr-logo.png"}
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="product-list-thumb-info">
+                    <div class="product-list-thumb-name">{p.data.title}</div>
+                    <div class="product-list-thumb-price">
+                      <span class="currency_sign">$</span>{Number(p.data.price).toFixed(2)}
+                    </div>
+                  </div>
+                </a>
+              </div>
+            );
+          })}
         </div>
       </div>
     )}

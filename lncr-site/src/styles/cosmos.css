@@ -666,6 +666,14 @@ input, button, textarea, select {
   font: inherit;
 }
 
+input[type="radio"],
+input[type="checkbox"] {
+  -webkit-appearance: auto;
+  -moz-appearance: auto;
+  appearance: auto;
+  accent-color: var(--header-text-color);
+}
+
 button {
   cursor: pointer;
 }
@@ -794,7 +802,7 @@ a.skip-link:focus {
   top: 20px;
 }
 
-header {
+header[data-bc-hook="header"] {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -806,18 +814,18 @@ header {
   width: 100%;
   margin: 0 auto;
 }
-header a:hover {
+header[data-bc-hook="header"] a:hover {
   text-decoration: none;
 }
 @media screen and (max-width: 900px) {
-  header {
+  header[data-bc-hook="header"] {
     padding: 32px var(--side-padding);
     font-size: calc(2rem * var(--shop-name-scale, 1) * var(--header-text-scale, 1));
     line-height: normal;
   }
 }
 @media screen and (max-width: 768px) {
-  header {
+  header[data-bc-hook="header"] {
     font-size: calc(1.75rem * var(--shop-name-scale, 1) * var(--header-text-scale, 1));
   }
 }
