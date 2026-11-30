@@ -1,0 +1,23 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "emdashcms",
+	"main": "./src/worker.ts",
+	"compatibility_date": "2026-11-20",
+	"compatibility_flags": ["nodejs_compat"],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "emdashcms",
+			"database_id": "ee0e29dc-e2a7-4cb9-ba25-44eba84843c1",
+		},
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "emdashcms-media",
+		},
+	],
+	"triggers": {
+		"crons": ["* * * * *"],
+	},
+}
